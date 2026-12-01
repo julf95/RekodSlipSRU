@@ -1,0 +1,640 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Rekod Slip SRU</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --maroon: #701b35;
+  --maroon-dark: #4d1024;
+  --gold: #d5b36a;
+  --bg: #f5f3f6;
+  --white: #ffffff;
+  --text: #25212a;
+  --muted: #77717d;
+  --border: #e7e2e9;
+  --green: #16834b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+header {
+  background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+  padding: 30px 20px 35px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  border: 1px solid rgba(213,179,106,.18);
+  right: -70px;
+  top: -100px;
+}
+
+.header-inner {
+  max-width: 850px;
+  margin: auto;
+  position: relative;
+  z-index: 1;
+}
+
+.brand {
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin-bottom: 14px;
+}
+
+h1 {
+  font-size: clamp(24px, 5vw, 38px);
+  line-height: 1.2;
+  margin: 0;
+  font-weight: 800;
+}
+
+.subtitle {
+  margin-top: 10px;
+  font-size: 13px;
+  color: rgba(255,255,255,.75);
+}
+
+main {
+  max-width: 850px;
+  margin: -18px auto 50px;
+  padding: 0 16px;
+  position: relative;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 10px 35px rgba(39,15,28,.06);
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.section-title::before {
+  content: "";
+  width: 4px;
+  height: 18px;
+  border-radius: 10px;
+  background: var(--gold);
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 14px;
+  background: white;
+  color: var(--text);
+  outline: none;
+}
+
+select:focus {
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px rgba(112,27,53,.08);
+}
+
+.student-box {
+  background: #faf8fa;
+  padding: 18px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.student-meta {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.subject {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 14px;
+  transition: .2s;
+}
+
+.subject:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(213,179,106,.12);
+}
+
+.subject-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--maroon);
+  margin-bottom: 10px;
+  letter-spacing: .5px;
+}
+
+.grade-select {
+  padding: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.grade-select option {
+  font-weight: 700;
+}
+
+.actions {
+  margin-top: 24px;
+}
+
+.save-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+  letter-spacing: .4px;
+}
+
+.save-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 20px rgba(112,27,53,.18);
+}
+
+.save-btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.status {
+  margin-top: 15px;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  display: none;
+}
+
+.status.success {
+  display: block;
+  background: #eaf7ef;
+  color: var(--green);
+}
+
+.status.error {
+  display: block;
+  background: #fff0f0;
+  color: #bb2929;
+}
+
+.status.loading {
+  display: block;
+  background: #f5f0e5;
+  color: #876626;
+}
+
+.loading-screen {
+  text-align: center;
+  padding: 35px 15px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.spinner {
+  width: 27px;
+  height: 27px;
+  border: 3px solid #eadfe4;
+  border-top-color: var(--maroon);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  margin: 0 auto 12px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+footer {
+  text-align: center;
+  font-size: 11px;
+  color: #96909b;
+  padding: 0 15px 30px;
+}
+
+@media (max-width: 500px) {
+  header {
+    padding: 25px 18px 32px;
+  }
+
+  main {
+    padding: 0 12px;
+  }
+
+  .card {
+    padding: 17px;
+    border-radius: 15px;
+  }
+
+  .subject-grid {
+    gap: 9px;
+  }
+
+  .subject {
+    padding: 11px;
+  }
+
+  .grade-select {
+    padding: 10px 5px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">SRU • AKADEMIK</div>
+    <h1>Sistem Rekod Slip</h1>
+    <div class="subtitle">Sistem pengisian gred pelajar SRU</div>
+  </div>
+</header>
+
+<main>
+
+  <div class="card">
+
+    <div class="section-title">Rekod Gred Pelajar</div>
+
+    <div class="student-box">
+      <label for="studentSelect">NAMA PELAJAR</label>
+
+      <select id="studentSelect">
+        <option value="">Memuatkan senarai pelajar...</option>
+      </select>
+
+      <div class="student-meta" id="studentMeta">
+        Sila pilih nama pelajar untuk mula.
+      </div>
+    </div>
+
+    <div id="gradeArea" style="display:none">
+
+      <div class="section-title">Mata Pelajaran & Gred</div>
+
+      <div class="subject-grid" id="subjectGrid"></div>
+
+      <div class="actions">
+        <button class="save-btn" id="saveBtn" onclick="saveRecord()">
+          SIMPAN REKOD
+        </button>
+      </div>
+
+    </div>
+
+    <div class="loading-screen" id="loadingScreen" style="display:none">
+      <div class="spinner"></div>
+      <div id="loadingText">Memuatkan data...</div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+  </div>
+
+</main>
+
+<footer>
+  Sistem Rekod Slip SRU
+</footer>
+
+<script>
+/* =====================================================
+   1. MASUKKAN URL GOOGLE APPS SCRIPT ANDA DI SINI
+===================================================== */
+
+const API_URL = "https://script.google.com/macros/s/AKfycbw1rdPSt3oHLX9ymNIy2H2JOe6A0ktMrH3LOXfQY7HkyM7u6wr5JbVODA0Y-6hkmWvp/exec";
+
+
+/* =====================================================
+   2. SENARAI SUBJEK
+===================================================== */
+
+let SUBJECTS = [];
+
+const GRADES = ["MM", "JJ", "JY", "MQ", "RS", "TH"];
+
+let students = [];
+let selectedRow = null;
+
+
+/* =====================================================
+   3. JSONP
+===================================================== */
+
+function api(action, params = {}) {
+  return new Promise((resolve, reject) => {
+
+    const callbackName = "sru_callback_" + Date.now() + "_" +
+      Math.floor(Math.random() * 100000);
+
+    const script = document.createElement("script");
+
+    const query = new URLSearchParams({
+      action: action,
+      callback: callbackName,
+      ...params
+    });
+
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error("Sambungan mengambil masa terlalu lama."));
+    }, 20000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+    }
+
+    window[callbackName] = function(response) {
+      cleanup();
+      resolve(response);
+    };
+
+    script.onerror = function() {
+      cleanup();
+      reject(new Error("Tidak dapat menghubungi server Google."));
+    };
+
+    script.src = API_URL + "?" + query.toString();
+
+    document.body.appendChild(script);
+  });
+}
+
+
+/* =====================================================
+   4. LOAD PELAJAR
+===================================================== */
+
+async function loadStudents() {
+  const select = document.getElementById("studentSelect");
+
+  try {
+    const result = await api("getStudents");
+
+    if (!result.success) {
+      throw new Error(result.message || "Gagal mengambil senarai pelajar.");
+    }
+
+    students = result.students || [];
+    SUBJECTS = result.subjects || [];
+
+    select.innerHTML = '<option value="">-- PILIH NAMA PELAJAR --</option>';
+
+    students.forEach(student => {
+      const option = document.createElement("option");
+
+      option.value = student.row;
+      option.textContent = student.name;
+
+      select.appendChild(option);
+    });
+
+    document.getElementById("studentMeta").textContent =
+      students.length + " pelajar dalam rekod.";
+
+  } catch (error) {
+    select.innerHTML = '<option value="">Gagal memuatkan pelajar</option>';
+    showStatus(error.message, "error");
+  }
+}
+
+
+/* =====================================================
+   5. BINA DROPDOWN SUBJEK & GRED
+===================================================== */
+
+
+function buildGradeForm(subjects = SUBJECTS, grades = []) {
+  const grid = document.getElementById("subjectGrid");
+
+  grid.innerHTML = "";
+
+  subjects.forEach((subject, index) => {
+
+    if (!subject) return;
+
+    const box = document.createElement("div");
+    box.className = "subject";
+
+    const title = document.createElement("div");
+    title.className = "subject-name";
+    title.textContent = subject;
+
+    const select = document.createElement("select");
+    select.className = "grade-select";
+    select.dataset.index = index;
+
+    const empty = document.createElement("option");
+    empty.value = "";
+    empty.textContent = "-- GRED --";
+    select.appendChild(empty);
+
+    GRADES.forEach(grade => {
+      const option = document.createElement("option");
+      option.value = grade;
+      option.textContent = grade;
+      select.appendChild(option);
+    });
+
+    select.value = grades[index] || "";
+
+    box.appendChild(title);
+    box.appendChild(select);
+
+    grid.appendChild(box);
+  });
+}
+
+
+
+/* =====================================================
+   6. PILIH PELAJAR
+===================================================== */
+
+document.getElementById("studentSelect").addEventListener("change", async function() {
+
+  const row = this.value;
+
+  hideStatus();
+
+  document.getElementById("gradeArea").style.display = "none";
+
+  if (!row) {
+    selectedRow = null;
+    document.getElementById("studentMeta").textContent =
+      "Sila pilih nama pelajar untuk mula.";
+    return;
+  }
+
+  selectedRow = row;
+
+  showLoading("Memuatkan rekod pelajar...");
+
+  try {
+    const result = await api("getStudent", {
+      row: row
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || "Gagal memuatkan rekod.");
+    }
+
+    buildGradeForm(result.subjects, result.grades);
+
+    document.getElementById("studentMeta").textContent =
+      "Pelajar: " + result.name + " • Row " + result.row;
+
+    document.getElementById("gradeArea").style.display = "block";
+
+  } catch (error) {
+    showStatus(error.message, "error");
+  } finally {
+    hideLoading();
+  }
+});
+
+
+/* =====================================================
+   7. SIMPAN REKOD
+===================================================== */
+
+async function saveRecord() {
+
+  if (!selectedRow) {
+    showStatus("Sila pilih pelajar terlebih dahulu.", "error");
+    return;
+  }
+
+  const button = document.getElementById("saveBtn");
+
+  const grades = Array.from(
+    document.querySelectorAll(".grade-select")
+  ).map(select => select.value);
+
+  button.disabled = true;
+  button.textContent = "MENYIMPAN...";
+
+  showStatus("Sedang menyimpan rekod...", "loading");
+
+  try {
+    const result = await api("save", {
+      row: selectedRow,
+      grades: JSON.stringify(grades)
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || "Gagal menyimpan rekod.");
+    }
+
+    showStatus(result.message || "Rekod berjaya disimpan.", "success");
+
+  } catch (error) {
+    showStatus(error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "SIMPAN REKOD";
+  }
+}
+
+
+/* =====================================================
+   8. STATUS
+===================================================== */
+
+function showStatus(message, type) {
+  const status = document.getElementById("status");
+
+  status.className = "status " + type;
+  status.textContent = message;
+}
+
+function hideStatus() {
+  const status = document.getElementById("status");
+
+  status.className = "status";
+  status.textContent = "";
+}
+
+function showLoading(message) {
+  document.getElementById("loadingScreen").style.display = "block";
+  document.getElementById("loadingText").textContent = message;
+}
+
+function hideLoading() {
+  document.getElementById("loadingScreen").style.display = "none";
+}
+
+
+/* =====================================================
+   9. MULA SISTEM
+===================================================== */
+
+loadStudents();
+</script>
+
+</body>
+</html>
