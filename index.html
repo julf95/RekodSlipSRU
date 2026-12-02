@@ -579,6 +579,10 @@ footer {
         <button class="view-all-btn" onclick="openRanking()">
           ☷ LIHAT SEMUA
         </button>
+        
+        <button class="view-subject-btn" onclick="openPercentageRanking()">
+          % LIHAT PERATUS
+        </button>
     
         <button class="view-subject-btn" onclick="openSubjectRanking()">
           ▤ LIHAT SUBJEK
@@ -695,6 +699,31 @@ footer {
     <div class="ranking-body" id="subjectRankingBody">
       <div class="ranking-loading">
         Memuatkan ranking subjek...
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PERCENTAGE RANKING MODAL -->
+<div class="ranking-modal" id="percentageRankingModal"
+     onclick="closePercentageRankingOutside(event)">
+
+  <div class="ranking-container">
+
+    <div class="ranking-header">
+      <div>
+        <h2>🏆 Ranking Peratus Pelajar</h2>
+        <p>Susunan berdasarkan peratus tertinggi</p>
+      </div>
+
+      <button class="close-ranking"
+              onclick="closePercentageRanking()">×</button>
+    </div>
+
+    <div class="ranking-body" id="percentageRankingBody">
+      <div class="ranking-loading">
+        Memuatkan ranking peratus...
       </div>
     </div>
 
@@ -1198,6 +1227,119 @@ function closeSubjectRankingOutside(event) {
 
   if (event.target.id === "subjectRankingModal") {
     closeSubjectRanking();
+  }
+
+}
+
+/* ==========================================
+   LIHAT PERATUS - PERCENTAGE RANKING
+========================================== */
+
+async function openPercentageRanking() {
+
+  const modal = document.getElementById("percentageRankingModal");
+  const body = document.getElementById("percentageRankingBody");
+
+  modal.classList.add("show");
+
+  body.innerHTML =
+    '<div class="ranking-loading">Memuatkan ranking peratus...</div>';
+
+  try {
+
+    const result = await api("getPercentageRanking");
+
+    if (!result.success) {
+      throw new Error(
+        result.message || "Gagal memuatkan ranking peratus."
+      );
+    }
+
+    renderPercentageRanking(result.ranking || []);
+
+  } catch (error) {
+
+    body.innerHTML =
+      '<div class="ranking-loading">' +
+      error.message +
+      '</div>';
+
+  }
+}
+
+
+function renderPercentageRanking(ranking) {
+
+  const body = document.getElementById("percentageRankingBody");
+
+  if (!ranking.length) {
+    body.innerHTML =
+      '<div class="ranking-loading">Tiada rekod peratus ditemukan.</div>';
+    return;
+  }
+
+  body.innerHTML = "";
+
+  ranking.forEach(student => {
+
+    const row = document.createElement("div");
+    row.className = "ranking-row";
+
+    // Ranking position
+    const position = document.createElement("div");
+    position.className = "ranking-position";
+    position.textContent = student.rank;
+
+    // Student details
+    const content = document.createElement("div");
+
+    const name = document.createElement("div");
+    name.className = "ranking-name";
+    name.textContent = student.name;
+
+    const summary = document.createElement("div");
+    summary.className = "grade-summary";
+
+    // Percentage
+    const percentage = document.createElement("span");
+    percentage.className = "grade-chip mm";
+    percentage.textContent =
+      Number(student.peratus).toFixed(2).replace(/\.?0+$/, '') + "%";
+
+    // Pangkat
+    const pangkat = document.createElement("span");
+    pangkat.className = "grade-chip jj";
+    pangkat.textContent =
+      student.pangkat ? "PANGKAT: " + student.pangkat : "TIADA PANGKAT";
+
+    summary.appendChild(percentage);
+    summary.appendChild(pangkat);
+
+    content.appendChild(name);
+    content.appendChild(summary);
+
+    row.appendChild(position);
+    row.appendChild(content);
+
+    body.appendChild(row);
+
+  });
+
+} 
+
+
+function closePercentageRanking() {
+
+  document.getElementById("percentageRankingModal")
+    .classList.remove("show");
+
+}
+
+
+function closePercentageRankingOutside(event) {
+
+  if (event.target.id === "percentageRankingModal") {
+    closePercentageRanking();
   }
 
 }
