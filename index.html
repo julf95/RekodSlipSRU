@@ -605,6 +605,19 @@ footer {
       <div class="section-title">Mata Pelajaran & Gred</div>
 
       <div class="subject-grid" id="subjectGrid"></div>
+      
+      <div class="subject" style="margin-top:12px;">
+          <div class="subject-name">PANGKAT</div>
+        
+          <select class="grade-select" id="pangkatSelect">
+            <option value="">-- PANGKAT --</option>
+            <option value="MM">MM</option>
+            <option value="JJ">JJ</option>
+            <option value="JY">JY</option>
+            <option value="MQ">MQ</option>
+            <option value="RS">RS</option>
+          </select>
+        </div>
 
       <div class="actions">
         <button class="save-btn" id="saveBtn" onclick="saveRecord()">
@@ -860,6 +873,9 @@ document.getElementById("studentSelect").addEventListener("change", async functi
     }
 
     buildGradeForm(result.subjects, result.grades);
+    
+    document.getElementById("pangkatSelect").value =
+        result.pangkat || "";
 
     document.getElementById("studentMeta").textContent =
       "Pelajar: " + result.name + " • Row " + result.row;
@@ -888,8 +904,10 @@ async function saveRecord() {
   const button = document.getElementById("saveBtn");
 
   const grades = Array.from(
-    document.querySelectorAll(".grade-select")
-  ).map(select => select.value);
+      document.querySelectorAll("#subjectGrid .grade-select")
+    ).map(select => select.value);
+    
+    const pangkat = document.getElementById("pangkatSelect").value;
 
   button.disabled = true;
   button.textContent = "MENYIMPAN...";
@@ -899,8 +917,9 @@ async function saveRecord() {
   try {
     const result = await api("save", {
       row: selectedRow,
-      grades: JSON.stringify(grades)
-    });
+      grades: JSON.stringify(grades),
+      pangkat: pangkat
+    }); 
 
     if (!result.success) {
       throw new Error(result.message || "Gagal menyimpan rekod.");
