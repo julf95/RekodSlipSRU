@@ -59,6 +59,16 @@ header::after {
   z-index: 1;
 }
 
+.header-logo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 95px;
+  height: 95px;
+  object-fit: contain;
+  z-index: 2;
+}
+
 .brand {
   color: var(--gold);
   font-size: 11px;
@@ -560,9 +570,17 @@ footer {
 
 <header>
   <div class="header-inner">
+
+    <img
+      src="https://raw.githubusercontent.com/julf95/classroom/main/Logo%20Raudhah.png"
+      class="header-logo"
+      alt="Logo SR Ar Raudhah"
+    >
+
     <div class="brand">SRU • AGAMA</div>
     <h1>Sistem Rekod Slip SRU</h1>
     <div class="subtitle">Sijil Rendah Ugama 2026</div>
+
   </div>
 </header>
 
