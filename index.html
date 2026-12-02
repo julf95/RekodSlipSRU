@@ -606,7 +606,24 @@ footer {
 
       <div class="subject-grid" id="subjectGrid"></div>
       
-      <div class="subject" style="margin-top:12px;">
+      <!-- PERATUS -->
+        <div class="subject" style="margin-top:12px;">
+          <div class="subject-name">PERATUS (%)</div>
+        
+          <input
+            type="number"
+            id="peratusInput"
+            class="grade-select"
+            placeholder="Masukkan peratus"
+            min="0"
+            max="100"
+            step="any"
+            style="width:100%;"
+          >
+        </div>
+        
+        <!-- PANGKAT -->
+        <div class="subject" style="margin-top:12px;">
           <div class="subject-name">PANGKAT</div>
         
           <select class="grade-select" id="pangkatSelect">
@@ -876,6 +893,9 @@ document.getElementById("studentSelect").addEventListener("change", async functi
     
     document.getElementById("pangkatSelect").value =
         result.pangkat || "";
+    
+    document.getElementById("peratusInput").value =
+        result.peratus || "";
 
     document.getElementById("studentMeta").textContent =
       "Pelajar: " + result.name + " • Row " + result.row;
@@ -901,15 +921,17 @@ async function saveRecord() {
     return;
   }
 
-  const button = document.getElementById("saveBtn");
+  const button = document.getElementById("saveBtn"); 
 
   const grades = Array.from(
-      document.querySelectorAll("#subjectGrid .grade-select")
-    ).map(select => select.value);
+      document.querySelectorAll("#subjectGrid .grade-select") 
+    ).map(select => select.value); 
     
     const pangkat = document.getElementById("pangkatSelect").value;
+    
+    const peratus = document.getElementById("peratusInput").value;
 
-  button.disabled = true;
+  button.disabled = true;   
   button.textContent = "MENYIMPAN...";
 
   showStatus("Sedang menyimpan rekod...", "loading");
@@ -918,8 +940,9 @@ async function saveRecord() {
     const result = await api("save", {
       row: selectedRow,
       grades: JSON.stringify(grades),
-      pangkat: pangkat
-    }); 
+      pangkat: pangkat,
+      peratus: peratus
+    });
 
     if (!result.success) {
       throw new Error(result.message || "Gagal menyimpan rekod.");
