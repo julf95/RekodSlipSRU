@@ -524,6 +524,35 @@ footer {
   }
 }
 
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 150px;
+}
+
+.action-buttons button {
+  width: 100%;
+}
+
+.view-subject-btn {
+  background: #fff;
+  color: var(--maroon);
+  border: 1px solid #e7d4dd;
+  padding: 11px 15px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.view-subject-btn:hover {
+  background: var(--maroon-dark);
+  color: white;
+}
+
 </style>
 </head>
 
@@ -545,9 +574,17 @@ footer {
     <div class="top-actions">
       <div class="section-title">Rekod Gred Pelajar</div>
     
-      <button class="view-all-btn" onclick="openRanking()">
-        <span>☷</span> LIHAT SEMUA
-      </button>
+      <div class="action-buttons">
+    
+        <button class="view-all-btn" onclick="openRanking()">
+          ☷ LIHAT SEMUA
+        </button>
+    
+        <button class="view-subject-btn" onclick="openSubjectRanking()">
+          ▤ LIHAT SUBJEK
+        </button>
+    
+      </div>
     </div>
 
 
@@ -609,6 +646,30 @@ footer {
   </div>
 </div>
 
+<!-- SUBJECT RANKING MODAL -->
+<div class="ranking-modal" id="subjectRankingModal"
+     onclick="closeSubjectRankingOutside(event)">
+
+  <div class="ranking-container">
+
+    <div class="ranking-header">
+      <div>
+        <h2>🏆 Ranking Mata Pelajaran</h2>
+        <p>Keutamaan berdasarkan jumlah gred tertinggi</p>
+      </div>
+
+      <button class="close-ranking"
+              onclick="closeSubjectRanking()">×</button>
+    </div>
+
+    <div class="ranking-body" id="subjectRankingBody">
+      <div class="ranking-loading">
+        Memuatkan ranking subjek...
+      </div>
+    </div>
+
+  </div>
+</div>
 
 <footer>
   Sistem Rekod Slip SRU
@@ -981,6 +1042,123 @@ function closeRankingOutside(event) {
   }
 }
 
+/* ==========================================
+   LIHAT SUBJEK - SUBJECT RANKING
+========================================== */
+
+async function openSubjectRanking() {
+
+  const modal = document.getElementById("subjectRankingModal");
+  const body = document.getElementById("subjectRankingBody");
+
+  modal.classList.add("show");
+
+  body.innerHTML =
+    '<div class="ranking-loading">Memuatkan ranking subjek...</div>';
+
+  try {
+
+    const result = await api("getSubjectRanking");
+
+    if (!result.success) {
+      throw new Error(
+        result.message || "Gagal memuatkan ranking subjek."
+      );
+    }
+
+    renderSubjectRanking(result.ranking || []);
+
+  } catch (error) {
+
+    body.innerHTML =
+      '<div class="ranking-loading">' +
+      error.message +
+      '</div>';
+
+  }
+}
+
+
+function renderSubjectRanking(ranking) {
+
+  const body = document.getElementById("subjectRankingBody");
+
+  if (!ranking.length) {
+    body.innerHTML =
+      '<div class="ranking-loading">Tiada data subjek ditemukan.</div>';
+    return;
+  }
+
+  body.innerHTML = "";
+
+  ranking.forEach(subject => {
+
+    const row = document.createElement("div");
+    row.className = "ranking-row";
+
+    const position = document.createElement("div");
+    position.className = "ranking-position";
+    position.textContent = subject.rank;
+
+    const content = document.createElement("div");
+
+    const name = document.createElement("div");
+    name.className = "ranking-name";
+    name.textContent = subject.name;
+
+    const summary = document.createElement("div");
+    summary.className = "grade-summary";
+
+    const gradeClass = {
+      MM: "mm",
+      JJ: "jj",
+      JY: "jy",
+      MQ: "mq",
+      RS: "rs",
+      TH: "th"
+    };
+
+    ["MM", "JJ", "JY", "MQ", "RS", "TH"].forEach(grade => {
+
+      const count = subject.counts[grade] || 0;
+
+      if (count > 0) {
+
+        const chip = document.createElement("span");
+        chip.className = "grade-chip " + gradeClass[grade];
+        chip.textContent = count + grade;
+
+        summary.appendChild(chip);
+      }
+
+    });
+
+    content.appendChild(name);
+    content.appendChild(summary);
+
+    row.appendChild(position);
+    row.appendChild(content);
+
+    body.appendChild(row);
+
+  });
+
+}
+ 
+
+function closeSubjectRanking() {
+  document.getElementById("subjectRankingModal")
+    .classList.remove("show");
+}
+
+
+function closeSubjectRankingOutside(event) {
+
+  if (event.target.id === "subjectRankingModal") {
+    closeSubjectRanking();
+  }
+
+}
 
 /* =====================================================
    9. MULA SISTEM
